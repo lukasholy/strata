@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Strata — A Design Case Study by Lukas Holy</title>
+<meta name="description" content="A design case study for Strata, a disease-monitoring platform for country-level COVID-19 data. By Lukas Holy.">
+
+<!-- Open Graph / Social preview -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Strata — A Design Case Study by Lukas Holy">
+<meta property="og:description" content="A design case study for Strata, a disease-monitoring platform for country-level COVID-19 data. By Lukas Holy.">
+<meta property="og:image" content="https://lh-loom.netlify.app/images/preview.jpg">
+<meta property="og:url" content="https://lh-loom.netlify.app/">
+
+<!-- Twitter card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Strata — A Design Case Study by Lukas Holy">
+<meta name="twitter:description" content="A design case study for Strata, a disease-monitoring platform for country-level COVID-19 data. By Lukas Holy.">
+<meta name="twitter:image" content="https://lh-loom.netlify.app/images/preview.jpg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@300,400,500,600,700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #fafaf7;
+    --ink: #111111;
+    --ink-soft: #4a4a4a;
+    --ink-muted: #767575;
+    --line: #e8e6df;
+    --accent: #E26800;
+    --accent-light: #FFB238;
+    --accent-dark: #A83D0A;
+    --paper: #f3f1ea;
+    --amber-100: #FAF7EF;
+    --amber-200: #F7ECD4;
+
+    --font-display: 'General Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'General Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --max-w: 1280px;
+    --pad-x: clamp(20px, 5vw, 80px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: #ffffff;
+    font-variation-settings: 'opsz' 18;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  img { max-width: 100%; height: auto; display: block; }
+  .img-centered {
+    padding-left: var(--pad-x);
+    padding-right: var(--pad-x);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+  }
+  .img-centered img { max-width: 100%; }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ─── Layout helpers ─────────────────────────── */
+  .wrap {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding-left: var(--pad-x);
+    padding-right: var(--pad-x);
+  }
+
+  .rule {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding-left: var(--pad-x);
+    padding-right: var(--pad-x);
+    box-sizing: border-box;
+    overflow: hidden;
+    height: 1px;
+    background: transparent;
+  }
+
+  .rule::after {
+    content: '';
+    display: block;
+    height: 1px;
+    background: var(--line);
+    width: 100%;
+  }
+
+  .rule-divider {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding-left: var(--pad-x);
+    padding-right: var(--pad-x);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .rule-divider__line {
+    flex: 1 1 auto;
+    height: 1px;
+  }
+  .rule-divider__line--start {
+    background: linear-gradient(to right, rgba(255,255,255,0) 0%, var(--amber-200) 100%);
+  }
+  .rule-divider__line--end {
+    background: linear-gradient(to left, rgba(255,255,255,0) 0%, var(--amber-200) 100%);
+  }
+  .rule-hairline {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding-left: var(--pad-x);
+    padding-right: var(--pad-x);
+    box-sizing: border-box;
+    height: 1px;
+    background: linear-gradient(to right, rgba(255,255,255,0) 0%, var(--amber-200) 30%, var(--amber-200) 70%, rgba(255,255,255,0) 100%);
+  }
+  .rule-divider__badge {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    padding: 8px;
+    box-sizing: content-box;
+    background: #fff;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 50%;
+  }
+  .rule-divider__badge svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .diagram-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    width: 100%;
+    padding-top: clamp(24px, 4vw, 64px);
+  }
+  .diagram-row__item {
+    width: 250px;
+    max-width: 100%;
+    height: auto;
+    flex: 0 1 250px;
+  }
+
+  .highlight {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 760px;
+    box-sizing: border-box;
+    padding: clamp(12px, 3vw, 24px);
+    border: 1px solid var(--amber-200);
+    border-radius: 24px;
+    background: #fff;
+    margin-top: clamp(24px, 4vw, 48px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .highlight__icon {
+    width: clamp(48px, 8vw, 64px);
+    height: clamp(48px, 8vw, 64px);
+    flex-shrink: 0;
+  }
+  .highlight__text {
+    display: flex;
+    flex-direction: column;
+  }
+  .highlight__title {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: clamp(14px, 1.8vw, 18px);
+    color: var(--ink);
+    margin: 0;
+  }
+  .highlight__desc {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(14px, 1.8vw, 18px);
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  /* ─── Top strip ─────────────────────────── */
+  .topstrip {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 24px var(--pad-x);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: clamp(12px, 1.4vw, 16px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #767575;
+  }
+  .topstrip .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* ─── Hero ─────────────────────────── */
+  .hero {
+    padding: clamp(64px, 10vw, 128px) 0;
+    position: relative;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    align-items: center;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-label {
+    font-family: var(--font-mono);
+    font-size: clamp(12px, 1.4vw, 16px);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #767575;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 760px;
+  }
+  .hero-label::before {
+    content: '';
+    width: 30px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero-title-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(56px, 10vw, 140px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    font-variation-settings: 'opsz' 72;
+  }
+
+  .hero h1 .accent {
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(20px, 2.2vw, 28px);
+    line-height: 1.4;
+    color: var(--ink);
+    max-width: 760px;
+    margin-bottom: 32px;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 56px;
+    font-family: var(--font-mono);
+    font-size: clamp(12px, 1.4vw, 16px);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    max-width: 760px;
+  }
+  .hero-meta div strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(12px, 1.4vw, 16px);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .hero-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 24px;
+      max-width: 760px;
+    }
+  }
+
+  .hero-icon-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .hero-icon {
+    width: clamp(56px, 10vw, 120px);
+    height: clamp(56px, 10vw, 120px);
+    aspect-ratio: 1;
+    border-radius: 0%;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-icon:hover { transform: scale(1.02); }
+
+  .hero-icon svg { width: 100%; height: 100%; }
+
+  .hero-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ─── Section headers ─────────────────────────── */
+  .section {
+    padding: clamp(64px, 10vw, 128px) 0;
+  }
+
+  .section-num {
+    font-family: var(--font-mono);
+    font-size: clamp(13px, 2.2vw, 24px);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 24px;
+  }
+  .section-num::before {
+    content: '';
+    width: 30px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-subnum {
+    font-family: var(--font-mono);
+    font-size: clamp(12px, 1.6vw, 18px);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: clamp(28px, 5vw, 48px);
+    margin-bottom: clamp(16px, 2.5vw, 24px);
+  }
+
+  .section-subnum::before {
+    content: '';
+    width: 15px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(32px, 5vw, 50px);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    font-variation-settings: 'opsz' 72;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 24px;
+  }
+
+  .section-num.centered {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .section-title.centered {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .why-body {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+  }
+
+  .why-body p {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(14px, 1.8vw, 18px);
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 24px;
+    text-align: justify;
+  }
+
+  .why-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .why-body strong {
+    font-weight: 600;
+  }
+
+  .why-body ul {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(14px, 1.8vw, 18px);
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 24px;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .why-body ul:last-child {
+    margin-bottom: 0px;
+  }
+
+  .why-body ul li {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 12px;
+  }
+
+  .why-body ul li::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 0.55em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .why-body ul li:last-child {
+    margin-bottom: 0;
+  }
+
+  .img-reveal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 64px;
+  }
+
+  .img-reveal picture {
+    display: block;
+    width: 100%;
+  }
+
+  .img-reveal img {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 0 auto;
+  }
+
+  .img-reveal--pt-48 { padding-top: clamp(24px, 4vw, 48px); }
+  .img-reveal--pb-48 { padding-bottom: clamp(24px, 4vw, 48px); }
+
+  .img-reveal--pt-64 { padding-top: clamp(24px, 4vw, 64px); }
+  .img-reveal--pb-64 { padding-bottom: clamp(24px, 4vw, 64px); }
+
+  .img-reveal--pt-0 { padding-top: 0; }
+  .img-reveal--pb-0 { padding-bottom: 0; }
+
+  .img-reveal--mw-400 { max-width: 400px; }
+  .img-reveal--mw-500 { max-width: 500px; }
+  .img-reveal--mw-700 { max-width: 700px; }
+  .img-reveal--mw-760 { max-width: 760px; }
+  .img-reveal--mw-800 { max-width: 800px; }
+
+  .diagram-08-img {
+    width: 100%;
+    max-width: 230px;
+  }
+
+  @media (min-width: 500px) {
+    .diagram-08-img { max-width: 500px; }
+  }
+
+  @media (min-width: 800px) {
+    .diagram-08-img { max-width: 800px; }
+  }
+
+  .img-radius-12 { border-radius: clamp(6px, 1.5vw, 12px); }
+  .img-radius-32 { border-radius: clamp(16px, 3vw, 32px); }
+
+  .img-placeholder {
+    width: 100%;
+    max-width: 700px;
+    aspect-ratio: 4 / 3;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+
+  .hifi-caption {
+    margin-top: 20px;
+    font-family: var(--font-mono);
+    font-size: clamp(11px, 1.2vw, 14px);
+    font-style: italic;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .wireframe-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(40px, 5vw, 64px);
+  }
+
+  .wireframe-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .wireframe-item .hifi-caption {
+    margin-top: 20px;
+  }
+
+  .wireframe-frame {
+    background: #fff;
+    border: 1px solid var(--amber-200);
+    border-radius: clamp(12px, 2.5vw, 24px);
+    box-sizing: border-box;
+    overflow: hidden;
+    max-width: var(--frame-mw, 760px);
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .wireframe-frame .hifi-caption {
+    margin-top: 24px;
+  }
+
+  .hifi-caption--outside {
+    max-width: var(--frame-mw, 760px);
+    margin: 12px auto 0;
+    text-align: center;
+  }
+
+  .hifi-grid-2col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(24px, 3vw, 48px);
+  }
+  @media (min-width: 900px) {
+    .hifi-grid-2col { grid-template-columns: repeat(2, 1fr); }
+  }
+  .hifi-grid-2col .wireframe-frame {
+    max-width: none;
+  }
+
+  .screen-gallery { display: flex; flex-direction: column; align-items: center; }
+
+  .gallery-tabs {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 0 auto clamp(16px, 3vw, 32px);
+    max-width: 760px;
+  }
+
+  .gallery-tab {
+    padding: 8px 16px;
+    border: 1px solid var(--ink);
+    border-radius: 20px;
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: clamp(11px, 1.2vw, 13px);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    min-width: calc(15ch + 1.5em + 34px);
+    text-align: center;
+    box-sizing: border-box;
+    transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+    border-color: var(--accent);
+    color: var(--accent);
+    background: none;
+  }
+  .gallery-tab:hover,
+  .gallery-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .gallery-caption {
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(16px, 2vw, 20px);
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .gallery-main {
+    position: relative;
+    width: 100%;
+    max-width: 748px;
+    margin: 0 auto;
+  }
+
+  .gallery-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  .gallery-slide.active {
+    position: relative;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .gallery-slide .wireframe-frame {
+    width: 100%;
+  }
+
+  /* ─── Technical footnote ─────────────────────────── */
+  .tech {
+    background: var(--ink);
+    color: #e8e6df;
+    /*padding: clamp(80px, 10vw, 128px) var(--pad-x);*/
+    padding: clamp(24px, 4vw, 64px);
+  
+  }
+
+  .tech-closing {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .tech-closing-logo {
+    width: 100px;
+    height: 100px;
+    filter: brightness(0) invert(1);
+  }
+
+  .tech-closing-name {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(48px, 8vw, 100px);
+    letter-spacing: -0.02em;
+    color: #fafaf7;
+    line-height: 1;
+  }
+
+  .tech-closing-descriptor {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(22px, 2.4vw, 28px);
+    color: #767575;
+    line-height: 1.4;
+  }
+
+  .tech-closing-date {
+    font-family: var(--font-mono);
+    font-weight: 300;
+    font-size: clamp(12px, 1.4vw, 16px);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .tech-closing-link {
+    font-family: var(--font-mono);
+    font-weight: 300;
+    font-size: clamp(12px, 1.4vw, 16px);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #ffffff;
+    border-bottom: 1px solid #4a4a4a;
+    padding-bottom: 2px;
+    text-decoration: none;
+    transition: color .2s ease, border-color .2s ease;
+  }
+
+  .tech-closing-link:hover {
+    color: #ffffff;
+    border-bottom-color: #ffffff;
+  }
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="icon-strata-mark" viewBox="0 0 600 600">
+      <g transform="matrix(3.529412,0,0,3.529412,-17418.642042,-6045.27261)">
+        <g transform="matrix(0.582192,0,0,0.543378,2846.236907,568.230708)">
+          <path fill="var(--accent-dark)" d="M3877.014,2344.317C3866.455,2384.854 3831.151,2415.446 3788.229,2418.966L3788.24,2419.304L3588.331,2419.304C3589.73,2374.464 3620.709,2337.024 3662.386,2325.863C3771.849,2326.899 3842.278,2330.779 3877.014,2344.317Z"/>
+        </g>
+        <g transform="matrix(0.582192,0,0,0.543378,2846.236907,568.230708)">
+          <path fill="var(--accent)" d="M3667.723,2304.894C3622.799,2295.398 3588.927,2255.795 3588.243,2208.222C3629.582,2217.735 3699.926,2220.385 3801.665,2221.054C3846.594,2230.993 3880.243,2271.097 3880.243,2318.997C3880.243,2320.864 3880.191,2322.718 3880.091,2324.56C3847.067,2310.227 3777.439,2306.041 3667.723,2304.894Z"/>
+        </g>
+        <g transform="matrix(0.582192,0,0,0.543378,2846.236907,568.230708)">
+          <path fill="var(--accent-light)" d="M3590.06,2187.61C3598.498,2144.02 3635.196,2110.457 3680.295,2106.781L3680.284,2106.447L3880.193,2106.447C3878.786,2151.516 3847.498,2189.109 3805.499,2200.057C3703.178,2199.437 3632.158,2196.906 3590.06,2187.61Z"/>
+        </g>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ─── Top strip ─────────────────────────── -->
+<div class="topstrip">
+  <span><span class="dot"></span>strata</span>
+  <span>08/2026</span>
+</div>
+
+<div class="rule-hairline"></div>
+
+<!-- ─── Hero ─────────────────────────── -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <!-- Left column: all text content -->
+      <div class="">
+        <div class="hero-label">A design case study</div>
+        <div class="hero-title-row">
+          <div class="hero-icon-wrap">
+            <div class="hero-icon">
+              <svg viewBox="0 0 600 600" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+                  <g id="Logo" transform="matrix(3.529412,0,0,3.529412,-17418.642042,-6045.27261)">
+                      <g id="Bottom-Segment" serif:id="Bottom Segment" transform="matrix(0.582192,0,0,0.543378,2846.236907,568.230708)">
+                          <path fill="var(--accent-dark)" d="M3877.014,2344.317C3866.455,2384.854 3831.151,2415.446 3788.229,2418.966L3788.24,2419.304L3588.331,2419.304C3589.73,2374.464 3620.709,2337.024 3662.386,2325.863C3771.849,2326.899 3842.278,2330.779 3877.014,2344.317Z"/>
+                      </g>
+                      <g id="Middle-Segment" serif:id="Middle Segment" transform="matrix(0.582192,0,0,0.543378,2846.236907,568.230708)">
+                          <path fill="var(--accent)" d="M3667.723,2304.894C3622.799,2295.398 3588.927,2255.795 3588.243,2208.222C3629.582,2217.735 3699.926,2220.385 3801.665,2221.054C3846.594,2230.993 3880.243,2271.097 3880.243,2318.997C3880.243,2320.864 3880.191,2322.718 3880.091,2324.56C3847.067,2310.227 3777.439,2306.041 3667.723,2304.894Z"/>
+                      </g>
+                      <g id="Top-Segment" serif:id="Top Segment" transform="matrix(0.582192,0,0,0.543378,2846.236907,568.230708)">
+                          <path fill="var(--accent-light)" d="M3590.06,2187.61C3598.498,2144.02 3635.196,2110.457 3680.295,2106.781L3680.284,2106.447L3880.193,2106.447C3878.786,2151.516 3847.498,2189.109 3805.499,2200.057C3703.178,2199.437 3632.158,2196.906 3590.06,2187.61Z"/>
+                      </g>
+                  </g>
+              </svg>
+            </div>
+          </div>
+          <h1>Strata</h1>
+        </div>
+        <p class="hero-sub">From scattered spreadsheets to one clear picture.</p>
+        <div class="hero-meta">
+          <div>Created by<strong>Lukas Holy</strong></div>
+          <div>Designed in<strong>Figma</strong></div>
+          <div>Platform<strong>Web</strong></div>
+          <div>Published<strong>August 2026</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="rule-divider">
+  <div class="rule-divider__line rule-divider__line--start"></div>
+  <div class="rule-divider__badge">
+    <svg viewBox="0 0 600 600"><use href="#icon-strata-mark"></use></svg>
+  </div>
+  <div class="rule-divider__line rule-divider__line--end"></div>
+</div>
+
+<!-- ─── 01 · Origin ─────────────────────────── -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-num centered">01</div>
+    <h2 class="section-title centered">Origin</h2>
+
+    <div class="why-body">
+      <p>The original product was developed inside a large healthcare company between 2020 and 2024. I worked as the solo designer throughout the project. The wider team included a Product Owner, Business Analyst, Tech Lead, and contracted frontend and backend developers.</p>
+      <p>The project started from a real internal need: one place to collect, compare, and visualize disease-monitoring data worldwide. Before the platform existed, country teams worked mostly in Excel. They gathered data from local authorities or organizations responsible for data collection, stored it in their own files, and ran analysis in those same spreadsheets.</p>
+      <p>The goal was to create one shared web application where users could explore country data, view trends, open detailed visualizations, and export charts or tables for further use. The product grew over several years as more countries and datasets were added.</p>
+      <p>Strata is an anonymized redesign of that platform. The company, original product name, medical domain, internal screenshots, and proprietary data have been removed. Public COVID-19 data is used because it supports the same information architecture without exposing internal material.</p>
+    </div>
+
+    <div class="img-reveal img-reveal--pt-64">
+      <img src="images/01-laptop.jpg" alt="Strata origin overview" class="img-reveal--mw-760 img-radius-32">
+    </div>
+  </div>
+</section>
+
+<div class="rule-divider">
+  <div class="rule-divider__line rule-divider__line--start"></div>
+  <div class="rule-divider__badge">
+    <svg viewBox="0 0 600 600"><use href="#icon-strata-mark"></use></svg>
+  </div>
+  <div class="rule-divider__line rule-divider__line--end"></div>
+</div>
+
+<!-- ─── 02 · Problem Statement ─────────────────────────── -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-num centered">02</div>
+    <h2 class="section-title centered">Problem Statement</h2>
+
+    <div class="why-body">
+      <p>There was no central repository for disease-monitoring data. Country teams stored information in separate Excel files, often using different structures and naming conventions. Excel had become the storage layer, analysis tool, and reporting format at the same time. Local teams worked with local data, global analysts needed access to a standardized international dataset, and stakeholders often wanted clear visual outputs for presentations.</p>
+      <p>The core problem was to turn scattered country-level data into one shared system that supported analysis, visualization, and export.</p>
+      <ul>
+        <li>As a user, I need one cleaned and structured source of disease data, so I can work without searching through separate files or reformatting spreadsheets.</li>
+        <li>As a country user or global analyst, I need visualizations that support both local detail and cross-country analysis, so I can understand trends at the right level.</li>
+        <li>As a stakeholder, I need to export charts and supporting data, so I can use them in reports and presentations.</li>
+      </ul>
+    </div>
+    <div class="diagram-row">
+        <img src="images/02-diagram-a.jpg" alt="Scattered data across countries" class="diagram-row__item">
+        <img src="images/02-diagram-b.jpg" alt="Inconsistent data formats across countries" class="diagram-row__item">
+        <img src="images/02-diagram-c.jpg" alt="No dedicated tools for analysis" class="diagram-row__item">
+      </div>
+
+    <div class="highlight">
+      <img src="images/icon-warning.svg" alt="" class="highlight__icon">
+      <div class="highlight__text">
+        <p class="highlight__title">The core problem</p>
+        <p class="highlight__desc">Scattered, inconsistent data and spreadsheet-based work make it hard to analyze, compare, and deliver clear insights.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule-divider">
+  <div class="rule-divider__line rule-divider__line--start"></div>
+  <div class="rule-divider__badge">
+    <svg viewBox="0 0 600 600"><use href="#icon-strata-mark"></use></svg>
+  </div>
+  <div class="rule-divider__line rule-divider__line--end"></div>
+</div>
+
+<!-- ─── 03 · Research ─────────────────────────── -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-num">03</div>
+    <h2 class="section-title">Research</h2>
+
+    <div class="why-body">
+      <p>Research ran throughout the project. Early sessions helped us understand how countries worked with their data, while later sessions focused on individual visualizations and new requirements.</p>
+    </div>
+
+    <div class="section-subnum">3.1 Discovery Research</div>
+
+    <div class="why-body">
+      <p>Discovery involved five representatives from local country teams and three users from the global team. The sessions focused on their actual way of working. We asked where their data came from, how they stored it, what kind of analysis they performed, and how they shared the results. Three findings shaped the product.</p>
+      <ul>
+        <li>There was no central global repository. Each country managed its own data independently.</li>
+        <li>The data formats differed between countries. Before global analysts could compare two markets, they often had to clean and restructure both datasets.</li>
+        <li>Users had no supporting application built around this workflow. They relied on spreadsheets because there was no better tool available.</li>
+      </ul>
+      <p>These findings gave the product a clear direction: centralize the data, standardize its structure, and make the results easier to explore.</p>
+    </div>
+
+    <div class="section-subnum">3.2 Continuous Validation</div>
+
+    <div class="why-body">
+      <p>Research did not stop once the first design was approved. When a country needed a new visualization or an adjustment to an existing view, we spoke directly with its representative. The goal was to understand the actual task before adding another chart or control.</p>
+      <p>New concepts were tested through interactive prototypes. High-fidelity designs were reviewed with users and stakeholders before development, and the team continued validating major changes during implementation. Analytics, satisfaction surveys, and formal usability testing after larger releases also helped improve the platform over time.</p>
+    </div>
+  </div>
+</section>
+
+<div class="rule-divider">
+  <div class="rule-divider__line rule-divider__line--start"></div>
+  <div class="rule-divider__badge">
+    <svg viewBox="0 0 600 600"><use href="#icon-strata-mark"></use></svg>
+  </div>
+  <div class="rule-divider__line rule-divider__line--end"></div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-num">04</div>
+    <h2 class="section-title">Process</h2>
+
+    <div class="why-body">
+      <p>The process section has two parts: the original product work and the later Strata redesign.</p>
+    </div>
+
+    <div class="section-subnum">4.1 Original Project</div>
+
+    <div class="why-body">
+      <p>The original product was designed from scratch. I started with discovery research, then translated the findings into the main product structure: a global overview, country-level detail, visualizations, tables, and export actions.</p>
+      <p>The work on visualizations took a large part of the design phase. Different users needed different views of the same data, so each chart had to be tested against a real task rather than chosen only because it looked suitable.</p>
+      <p>After the first high-fidelity concepts were approved, I continued designing features during development. I worked closely with the Tech Lead and contracted frontend and backend developers, reviewed implementation, and adjusted the design as technical and data constraints became clearer.</p>
+    </div>
+
+    <div class="section-subnum">4.2 Strata Redesign</div>
+
+    <div class="why-body">
+      <p>For the redesign, I kept the tested product structure but rebuilt the interface for a public portfolio project. The original proprietary domain was replaced with COVID-19 data from public sources.</p>
+      <p>I moved directly into high fidelity for this redesign. The information architecture had already been tested through years of work on the original product, and I knew a functional React build would follow the Figma stage. Recreating a low-fidelity phase would have repeated work without answering a new question.</p>
+    </div>
+
+    <div class="screen-gallery img-reveal--pt-48" id="gallery-hifi">
+      <div class="gallery-tabs" role="tablist">
+        <button class="gallery-tab active" type="button" data-index="0" data-caption="Global map, colored by deaths per 100k">Map</button>
+        <button class="gallery-tab" type="button" data-index="1" data-caption="Selecting a country zooms in and opens its summary panel">Map zoomed</button>
+        <button class="gallery-tab" type="button" data-index="2" data-caption="Deaths trend for a selected country over time">Deaths chart</button>
+        <button class="gallery-tab" type="button" data-index="3" data-caption="Vaccination progress — total, fully vaccinated, and boosters">Vaccination chart</button>
+        <button class="gallery-tab" type="button" data-index="4" data-caption="Vaccination data in table view, ready for export">Vaccination table</button>
+      </div>
+
+      <p class="gallery-caption">Global map, colored by deaths per 100k</p>
+
+      <div class="gallery-main">
+        <div class="gallery-slide active"><img src="images/04-1-map-default.jpg" alt="Global map, colored by deaths per 100k" class="wireframe-frame"></div>
+        <div class="gallery-slide"><img src="images/04-2-map-zoomed.jpg" alt="Selecting a country zooms in and opens its summary panel" class="wireframe-frame"></div>
+        <div class="gallery-slide"><img src="images/04-3-deaths-chart.jpg" alt="Deaths trend for a selected country over time" class="wireframe-frame"></div>
+        <div class="gallery-slide"><img src="images/04-4-vaccination-chart.jpg" alt="Vaccination progress — total, fully vaccinated, and boosters" class="wireframe-frame"></div>
+        <div class="gallery-slide"><img src="images/04-5-vaccination-table.jpg" alt="Vaccination data in table view, ready for export" class="wireframe-frame"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule-divider">
+  <div class="rule-divider__line rule-divider__line--start"></div>
+  <div class="rule-divider__badge">
+    <svg viewBox="0 0 600 600"><use href="#icon-strata-mark"></use></svg>
+  </div>
+  <div class="rule-divider__line rule-divider__line--end"></div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-num">05</div>
+    <h2 class="section-title">Key Decisions</h2>
+
+    <div class="why-body">
+      <p>Some decisions came from the original product and years of real use. Others belong to the Strata redesign, where I kept the proven structure but changed parts that could be clearer or more focused.</p>
+    </div>
+
+    <div class="section-subnum">5.1 Decisions from the original product</div>
+
+    <div class="why-body">
+      <p><strong>Export as a primary action.</strong> Operational users explored data inside the platform, but many stakeholders consumed the results elsewhere. Charts and tables were often used in reports and presentations, so export could not sit behind several menus as a minor utility. It needed to stay visible on the country dashboard. Users could export the active visualization, its supporting data table, or both.</p>
+      <p><strong>One platform for different user groups.</strong> Country teams, global analysts, and stakeholders did not need the same output. Country teams worked with local detail. Analysts needed standardized views across markets. Stakeholders mainly needed clear visual material they could reuse. Instead of creating separate products, the platform used one shared data source with several ways to access it: a global map, country dashboards, visualizations, tables, and exports.</p>
+      <p><strong>Country comparison was not worth its cost.</strong> The original product included a country-comparison feature. It required substantial design and development effort because users wanted different metrics, time ranges, age groups, and presentation formats. In practice, too few people used it. The ratio between effort and value was weak. Based on that experience, I left the feature out of Strata.</p>
+    </div>
+
+    <div class="section-subnum">5.2 Decisions made for Strata</div>
+
+    <div class="why-body">
+      <p><strong>Deaths per 100k as the map metric.</strong> The map uses deaths per 100k rather than total deaths. Raw totals make heavily populated countries appear more severe by default. A per-capita metric creates a more useful comparison and tells the intended story more clearly.</p>
+      <p><strong>Map and search as equal entry points.</strong> The map works well for large countries, but small countries can be difficult to select. The searchable country selector gives every country a reliable entry point. Selecting a country from the map or from search leads to the same result: the map zooms in, the country receives a clear selected state, and its summary panel opens. The map gives a global overview. Search provides precision.</p>
+      <p><strong>Controls are separated by purpose.</strong> The original interface placed several controls in the same area, even though they changed different parts of the experience. Strata separates them into clearer levels. The main tabs define the subject, such as Deaths, Cases, Vaccination, or Testing. Secondary controls switch between sub-views when a section contains more than one visualization. The configuration row handles date range, granularity, total versus per-100k values, and chart versus table mode. This makes it easier to understand what each control changes.</p>
+    </div>
+  </div>
+</section>
+
+<div class="rule-divider">
+  <div class="rule-divider__line rule-divider__line--start"></div>
+  <div class="rule-divider__badge">
+    <svg viewBox="0 0 600 600"><use href="#icon-strata-mark"></use></svg>
+  </div>
+  <div class="rule-divider__line rule-divider__line--end"></div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-num">06</div>
+    <h2 class="section-title">Design Specification</h2>
+
+    <div class="img-reveal img-reveal--pt-0">
+      <img src="images/06-design-specification.jpg" alt="Strata design specification — color, typography, and component overview" class="img-reveal--mw-760 wireframe-frame">
+    </div>
+  </div>
+</section>
+
+<div class="rule-divider">
+  <div class="rule-divider__line rule-divider__line--start"></div>
+  <div class="rule-divider__badge">
+    <svg viewBox="0 0 600 600"><use href="#icon-strata-mark"></use></svg>
+  </div>
+  <div class="rule-divider__line rule-divider__line--end"></div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-num">07</div>
+    <h2 class="section-title">Challenges &amp; Learnings</h2>
+
+    <div class="section-subnum">7.1 Different users needed different outputs</div>
+
+    <div class="why-body">
+      <p>Country users, global analysts, and stakeholders did not use the platform in the same way. Country users worked with local data and needed detail. Analysts needed standardized information across markets. Stakeholders often wanted clear outputs they could place into presentations. The platform used one shared data structure with several ways to access it: map overview, country dashboard, charts, tables, and exports.</p>
+    </div>
+
+    <div class="highlight">
+      <img src="images/icon-lightbulb-idea.svg" alt="" class="highlight__icon">
+      <div class="highlight__text">
+        <p class="highlight__title">One hierarchy, not separate products</p>
+        <p class="highlight__desc">Supporting several user groups does not always require separate products. It does require a clear hierarchy between overview, detailed analysis, and reusable outputs.</p>
+      </div>
+    </div>
+
+    <div class="section-subnum">7.2 Data was inconsistent before the interface existed</div>
+
+    <div class="why-body">
+      <p>The hardest problems were not always visible in Figma. Country datasets used different formats, time periods, labels, and structures. Before the team could create a meaningful visualization, the data had to be cleaned and standardized. That work affected every chart and table.</p>
+    </div>
+
+    <div class="highlight">
+      <img src="images/icon-lightbulb-idea.svg" alt="" class="highlight__icon">
+      <div class="highlight__text">
+        <p class="highlight__title">Design follows the data model</p>
+        <p class="highlight__desc">A polished visualization cannot repair inconsistent input. The product design had to follow the real data model, not an idealized version of it.</p>
+      </div>
+    </div>
+
+    <div class="section-subnum">7.3 Comparison cost more than it returned</div>
+
+    <div class="why-body">
+      <p>The country-comparison feature looked important during planning. In practice, it required a large amount of work because users wanted different metrics, time ranges, age groups, and presentation formats. The resulting interface was dense, and usage stayed low.</p>
+    </div>
+
+    <div class="highlight">
+      <img src="images/icon-lightbulb-idea.svg" alt="" class="highlight__icon">
+      <div class="highlight__text">
+        <p class="highlight__title">Validate demand earlier</p>
+        <p class="highlight__desc">I would validate the expected frequency and purpose of comparison much earlier today. A smaller export-based comparison could probably have covered most real demand with less design and development effort.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule-divider">
+  <div class="rule-divider__line rule-divider__line--start"></div>
+  <div class="rule-divider__badge">
+    <svg viewBox="0 0 600 600"><use href="#icon-strata-mark"></use></svg>
+  </div>
+  <div class="rule-divider__line rule-divider__line--end"></div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-num">08</div>
+    <h2 class="section-title">Outcomes</h2>
+
+    <div class="why-body">
+      <p>The following outcomes belong to the original internal product that Strata is based on.</p>
+      <ul>
+        <li>More than 40 countries supported</li>
+        <li>One standardized global data pool</li>
+        <li>Exportable charts and tables</li>
+        <li>A parallel internal project created from the same foundations</li>
+      </ul>
+      <p>The platform replaced scattered country-level files with one shared application. Global analysts gained access to a cleaned and standardized data pool, while country users could explore data through visualizations and tables.</p>
+      <p>The product continued growing as more countries and datasets were added. Ownership later moved to another designer. Its success also led to a parallel internal project that reused knowledge, workflows, and materials created during the original platform's development.</p>
+    </div>
+
+    <div class="img-reveal img-reveal--pt-64">
+      <picture>
+        <source media="(min-width: 800px)" srcset="images/08-diagram-a.jpg">
+        <source media="(min-width: 500px)" srcset="images/08-diagram-b.jpg">
+        <img src="images/08-diagram-c.jpg" alt="Strata outcomes diagram" class="diagram-08-img">
+      </picture>
+    </div>
+  </div>
+</section>
+
+<section class="tech">
+  <div class="tech-closing">
+    <img src="images/icon-lh.svg" alt="" class="tech-closing-logo">
+    <div class="tech-closing-name">Lukas Holy</div>
+    <p class="tech-closing-descriptor">Designer &amp; vibe coder.</p>
+    <p class="tech-closing-date">Published August 2026</p>
+    <a class="tech-closing-link" href="https://www.linkedin.com/in/lholy/" target="_blank" rel="noopener">LinkedIn ↗</a>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.screen-gallery').forEach((gallery) => {
+    const thumbs = gallery.querySelectorAll('.gallery-tab');
+    const slides = gallery.querySelectorAll('.gallery-slide');
+
+    const caption = gallery.querySelector('.gallery-caption');
+    thumbs.forEach((thumb, i) => {
+      thumb.addEventListener('click', () => {
+        thumbs.forEach((t) => t.classList.remove('active'));
+        slides.forEach((s) => s.classList.remove('active'));
+        thumb.classList.add('active');
+        slides[i].classList.add('active');
+        if (caption) caption.textContent = thumb.dataset.caption;
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
